@@ -201,6 +201,7 @@ final class TSAnalytics
     public static function clear(): void
     {
         foreach (self::files() as $f) @unlink($f);
+        @unlink(ts_data_dir() . '/ipinfo.php');
     }
 
     // Reading
@@ -281,6 +282,40 @@ final class TSAnalytics
         $r['todayVisitorCount'] = count($r['todayVisitors']);
         unset($r['visitors'], $r['todayVisitors']);
         return $r;
+    }
+
+    // Details about an IP address for the hover cards, from the lookup service. Asked for only when the author
+    // hovers an address, never automatically, and remembered for 30 days (data/ipinfo.php).
+    public const LOOKUP = 'https://www.publicsofttools.com/api/ip-geolocation?ip=';
+
+    public static function lookup(string $ip): array
+    {
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) return ['ok' => false, 'error' => 'That is not an IP address.'];
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return ['ok' => true, 'ip' => $ip, 'local' => true, 'data' => []];
+        $cache = ts_data_read('ipinfo');
+        $hit = $cache[$ip] ?? null;
+        if ($hit && ($hit['t'] ?? 0) > time() - 30 * 86400) return ['ok' => true, 'ip' => $ip, 'data' => $hit['d']];
+        try {
+            $json = json_decode(ts_update_fetch(((string) ts_cfg('ip_lookup_url') ?: self::LOOKUP) . rawurlencode($ip), 65536), true);
+        } catch (Throwable $e) {
+            return ['ok' => false, 'error' => 'The lookup service could not be reached. Try again in a moment.'];
+        }
+        if (!is_array($json)) return ['ok' => false, 'error' => 'The lookup service sent an answer that could not be read.'];
+        // Keep plain values only (one level of nesting is flattened into "parent key"), so what the page shows is text
+        $flat = [];
+        $walk = function ($a, string $prefix, int $depth) use (&$walk, &$flat) {
+            foreach ($a as $k => $v) {
+                $key = $prefix === '' ? (string) $k : $prefix . ' ' . $k;
+                if (is_array($v)) { if ($depth < 2) $walk($v, $key, $depth + 1); }
+                elseif (is_scalar($v) && $v !== '' && $v !== null && count($flat) < 40) $flat[mb_substr($key, 0, 40)] = is_bool($v) ? ($v ? 'yes' : 'no') : mb_substr((string) $v, 0, 160);
+            }
+        };
+        $walk($json, '', 0);
+        if (!$flat) return ['ok' => false, 'error' => 'The lookup service had no details for this address.'];
+        $cache[$ip] = ['t' => time(), 'd' => $flat];
+        if (count($cache) > 500) { uasort($cache, fn($a, $b) => $b['t'] <=> $a['t']); $cache = array_slice($cache, 0, 400, true); }
+        ts_data_write('ipinfo', $cache);
+        return ['ok' => true, 'ip' => $ip, 'data' => $flat];
     }
 
     // CSV of the raw log for a range of days

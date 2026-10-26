@@ -170,6 +170,7 @@ Every key:
 | `analytics` | `off` | `off` or `on`. See [Analytics](analytics.md) |
 | `analytics_ip` | `full` | `full`, `masked` or `none` |
 | `analytics_days` | `90` | How long records are kept (7 to 730) |
+| `ip_lookup_url` | built in | Advanced, `config.php` only. The address of the IP lookup service, ending in `?ip=`. See [Analytics](analytics.md) |
 | `comments` | `off` | `off`, `moderate`, `open` or `closed`. See [Comments](comments.md) |
 | `reading_progress` | `true` | Progress bar on post pages |
 | `scroll_shadow` | `true` | “Keep reading” fade and edge shadows on post pages. Loads jQuery and one plugin on post pages |

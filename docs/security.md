@@ -86,7 +86,7 @@ The built-in updater does not trust the network. Every release is signed with an
 
 ## Analytics
 
-Analytics are off by default. When on, records live in guarded files in `data/` (they answer with an empty 404 if a server hands them out), are deleted after the retention period, and never leave your server. IP addresses can be shortened or not kept at all. Click records are sent by the visitor's browser with a time limited token, so anyone could submit false ones. The admin shows their text as plain text, never as links. Details are in [Analytics](analytics.md).
+Analytics are off by default. When on, records live in guarded files in `data/` (they answer with an empty 404 if a server hands them out), are deleted after the retention period, and never leave your server. IP addresses can be shortened or not kept at all. Click records are sent by the visitor's browser with a time limited token, so anyone could submit false ones. The admin shows their text as plain text, never as links. Hovering an IP address in the admin sends that address to a lookup service (see Analytics), through the blog, once per address. Details are in [Analytics](analytics.md).
 
 ## Comments
 

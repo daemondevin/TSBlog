@@ -28,6 +28,12 @@ An IP address can identify a person, and the law in some places (the EU and UK, 
 
 Records are deleted after **Keep records for** days (90 by default). If your visitors are in a region with privacy rules, shorten or drop the addresses and say what you collect on a privacy page.
 
+## IP address cards
+
+Hover (or tab to) any IP address on the page and a Themestrap HoverCard shows where it is: place, provider, time zone and whatever else the lookup service returns. The blog asks the service `https://www.publicsofttools.com/api/ip-geolocation?ip=ADDRESS` when you first hover an address, never automatically, and remembers the answer for 30 days in `data/ipinfo.php`, so each address is looked up once. Your browser never contacts the service itself.
+
+This sends the visitor's IP address to that service, which is a disclosure to a third party. If you do not want that, store shortened or no addresses (a shortened address looks up the wrong place), or point `ip_lookup_url` in `config.php` at a service you run. Private and local addresses such as `127.0.0.1` are not sent anywhere. **Clear data** also clears the remembered lookups.
+
 ## Where it is stored
 
 One file per month in `data/`, such as `hits-2026-10.php`, one line per record, behind the same guard as your other private files. A month stops growing at 25 MB. Analytics are not part of the backup download. Copy the `hits-*.php` files yourself if you want them.

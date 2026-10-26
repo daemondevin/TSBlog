@@ -2,6 +2,8 @@
 $ipsOn = TSAnalytics::ipMode() !== 'none';
 $title = fn($p) => $p === '/' ? 'Home' : (isset($titles[ltrim($p, '/')]) ? $titles[ltrim($p, '/')] : $p);
 $n = fn($x) => number_format((int) $x);
+// An IP address with a Themestrap HoverCard that loads its details when you hover it
+$ipTag = fn($a) => $a === '' ? '' : '<span data-plugin-hovercard class="manual a-ipwrap" data-ip="' . e($a) . '"><span data-hovercard-trigger class="a-ip a-mono" tabindex="0">' . e($a) . '</span><div data-hovercard-content class="a-ipcard"></div></span>';
 $short = fn($u) => mb_strlen($u) > 70 ? mb_substr($u, 0, 69) . '…' : $u;
 $rows = function (array $items, int $total, callable $label = null, int $max = 10) {
     $o = '';
@@ -17,7 +19,7 @@ $s = $r['series']; $dates = array_keys($s); $cnt = max(1, count($dates));
 $maxV = max(1, ...array_values(array_map(fn($x) => $x["views"], $s)));
 $W = 720; $H = 170; $pad = 24; $bw = ($W - 8) / $cnt;
 ?>
-<main class="list analytics">
+<main class="list analytics" data-ip-endpoint="<?= e(ts_url('admin/analytics/ip')) ?>">
   <div class="list-head">
     <h1>Analytics</h1>
     <div class="a-tools">
@@ -85,7 +87,7 @@ $W = 720; $H = 170; $pad = 24; $bw = ($W - 8) / $cnt;
     <?php if ($r['ips']): ?>
     <table class="a-table"><thead><tr><th>Address</th><th class="num">Requests</th><th>Last seen</th><th>Browser</th></tr></thead><tbody>
       <?php foreach (array_slice($r['ips'], 0, 25, true) as $ip => $d): ?>
-      <tr><td class="a-mono"><?= e($ip) ?></td><td class="num"><?= $n($d['n']) ?></td><td><?= e(ts_date(date('Y-m-d H:i', $d['last']), 'M j, H:i')) ?></td><td><?= e(trim($d['br'] . ' · ' . $d['os'], ' ·')) ?></td></tr>
+      <tr><td><?= $ipTag($ip) ?></td><td class="num"><?= $n($d['n']) ?></td><td><?= e(ts_date(date('Y-m-d H:i', $d['last']), 'M j, H:i')) ?></td><td><?= e(trim($d['br'] . ' · ' . $d['os'], ' ·')) ?></td></tr>
       <?php endforeach; ?>
     </tbody></table>
     <?php else: ?><p class="muted">Nothing yet.</p><?php endif; ?>
@@ -103,7 +105,7 @@ $W = 720; $H = 170; $pad = 24; $bw = ($W - 8) / $cnt;
       <?php foreach ($r['recent'] as $x): ?>
       <tr><td><?= e(date('M j, H:i', $x['t'])) ?></td><td><?= e($kinds[$x['k'] ?? 'v'] ?? 'View') ?></td><td><?= e($title((string) $x['p'])) ?></td>
         <td class="a-url"><?= e($short((string) ($x['u'] ?? ($x['r'] ?? '')))) ?></td>
-        <?php if ($ipsOn): ?><td class="a-mono"><?= e((string) ($x['ip'] ?? '')) ?></td><?php endif; ?>
+        <?php if ($ipsOn): ?><td><?= $ipTag((string) ($x['ip'] ?? '')) ?></td><?php endif; ?>
         <td><?= e(trim(($x['br'] ?? '') . ' · ' . ($x['os'] ?? ''), ' ·')) ?></td></tr>
       <?php endforeach; ?>
     </tbody></table></div>
@@ -116,4 +118,6 @@ $W = 720; $H = 170; $pad = 24; $bw = ($W - 8) / $cnt;
 <script src="<?= e(ts_file_v('assets/admin/themestrap/namespace.js')) ?>"></script>
 <script src="<?= e(ts_file_v('assets/admin/themestrap/themestrap.plugin.dialog.js')) ?>"></script>
 <script src="<?= e(ts_file_v('assets/admin/prompts.js')) ?>"></script>
+<script src="<?= e(ts_file_v('assets/admin/themestrap/themestrap.plugin.hovercard.js')) ?>"></script>
+<script src="<?= e(ts_file_v('assets/admin/ipcard.js')) ?>"></script>
 <script src="<?= e(ts_file_v('assets/admin/analytics.js')) ?>"></script>

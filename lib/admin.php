@@ -148,6 +148,7 @@ function ts_admin(TSStore $store, array $seg): void
             TSAnalytics::csv($days);
             exit;
         }
+        if (($seg[1] ?? '') === 'ip') ts_json(TSAnalytics::lookup((string) ($_GET['ip'] ?? '')));
         ts_admin_view('analytics', ['r' => TSAnalytics::report($days), 'days' => $days, 'titles' => array_column($store->all(), 'title', 'slug')], 'Analytics');
     } elseif ($action === 'comments') {
         ts_admin_view('comments', ['items' => TSComments::all(), 'titles' => array_column($store->all(), 'title', 'slug')], 'Comments');
