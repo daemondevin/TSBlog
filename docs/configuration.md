@@ -129,7 +129,7 @@ Change your password here. You need the current one. A password set in `config.p
 
 ### Backup
 
-**Download a backup** gives you a zip with your posts, pictures, settings and password file. It needs the zip feature on the server, which almost every host has. If yours does not, the page says so and tells you which folders to copy by hand.
+**Download a backup** gives you a zip with your posts, pictures, settings, comments, analytics and password file. It needs the zip feature on the server, which almost every host has. If yours does not, the page says so and tells you which folders to copy by hand.
 
 ### Health
 

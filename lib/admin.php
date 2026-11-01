@@ -199,6 +199,7 @@ function ts_admin_comment(): void
     $id = (int) ($_POST['id'] ?? 0);
     $do = (string) ($_POST['do'] ?? '');
     if (!TSComments::find($id)) ts_json(['ok' => false, 'errors' => ['That comment no longer exists.']], 404);
+    $ok = false;
     try {
         $ok = $do === 'delete' ? TSComments::delete($id) : TSComments::setStatus($id, $do === 'approve' ? 'approved' : ($do === 'spam' ? 'spam' : ''));
     } catch (Throwable $e) {
@@ -388,6 +389,8 @@ function ts_admin_backup(): void
     if (is_dir($p['uploads'])) $add($p['uploads'], 'uploads/');
     foreach (['settings.php', 'admin.php', 'state.php', 'comments.php'] as $f) if (is_file($p['data'] . '/' . $f)) $zip->addFile($p['data'] . '/' . $f, 'data/' . $f);
     foreach (glob($p['data'] . '/blog-*.db') ?: [] as $f) $zip->addFile($f, 'data/' . basename($f));
+    // Analytics records, one file per month
+    foreach (glob($p['data'] . '/hits-*.php') ?: [] as $f) $zip->addFile($f, 'data/' . basename($f));
     $zip->close();
     header('Content-Type: application/zip');
     header('Content-Disposition: attachment; filename="blog-backup-' . date('Y-m-d') . '.zip"');

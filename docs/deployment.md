@@ -107,7 +107,7 @@ nginx also has its own `client_max_body_size` (default 1 MB). Raise it to match,
 
 ## Backups
 
-Easiest: **Settings → Download a backup**. It gives you a zip of posts, pictures, settings and your password file.
+Easiest: **Settings → Download a backup**. It gives you a zip of posts, pictures, settings, comments, analytics and your password file.
 
 By hand: copy these.
 

@@ -36,7 +36,7 @@ This sends the visitor's IP address to that service, which is a disclosure to a 
 
 ## Where it is stored
 
-One file per month in `data/`, such as `hits-2026-10.php`, one line per record, behind the same guard as your other private files. A month stops growing at 25 MB. Analytics are not part of the backup download. Copy the `hits-*.php` files yourself if you want them.
+One file per month in `data/`, such as `hits-2026-10.php`, one line per record, behind the same guard as your other private files. A month stops growing at 25 MB. The backup download includes them. The IP lookup cache is left out, because it is rebuilt on its own.
 
 ## Limits
 

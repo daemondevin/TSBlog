@@ -57,7 +57,7 @@ The two sample items (a welcome post and an About page) can be edited or deleted
 
 ## 6. Keep a backup
 
-In **Settings**, click **Download a backup** now and then. It gives you a zip of all your posts, pictures and settings. To restore, upload its folders back to your site.
+In **Settings**, click **Download a backup** now and then. It gives you a zip of all your posts, pictures, settings, comments and analytics. To restore, upload its folders back to your site.
 
 ## If something does not look right
 
