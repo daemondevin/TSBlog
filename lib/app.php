@@ -11,6 +11,9 @@ require_once __DIR__ . '/store.php';
 require_once __DIR__ . '/settings.php';
 require_once __DIR__ . '/version.php';
 require_once __DIR__ . '/update.php';
+require_once __DIR__ . '/site.php';
+require_once __DIR__ . '/widgets.php';
+require_once __DIR__ . '/members.php';
 
 function e($s): string { return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
@@ -85,13 +88,21 @@ function ts_headers(bool $admin = false, bool $inlineStyles = false): void
     $style = $admin || $inlineStyles ? "'self' 'unsafe-inline'" : "'self'";
     // Players from the supported list are always allowed (entry formats). Any https frame needs raw HTML enabled.
     $frames = $admin ? '' : (ts_cfg('allow_html') ? " frame-src https:;" : ' frame-src ' . implode(' ', TSMedia::FRAME_HOSTS) . ';') . " media-src 'self' https:;";
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src $style; script-src 'self';$frames base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    // Google Analytics, when the widget is set up, may load its script and report back. Nothing else is opened up.
+    $script = "'self'"; $connect = '';
+    if (!$admin && TSWidgets::ga()) {
+        $script .= ' https://www.googletagmanager.com';
+        $connect = " connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;";
+    }
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src $style; script-src $script;$connect$frames base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
 }
 
 function ts_send(string $body, string $type = 'text/html; charset=utf-8', int $status = 200, bool $cache = true): void
 {
     http_response_code($status);
     header('Content-Type: ' . $type);
+    // A visitor with a session (the owner, or a signed in reader) gets pages made for them, never a cached copy
+    if (isset($_COOKIE['tsblog'])) $cache = false;
     if ($cache && $status === 200 && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         $etag = '"' . md5($body) . '"';
         header('ETag: ' . $etag);
@@ -208,19 +219,35 @@ function ts_view(string $file, array $vars = []): string
     return ob_get_clean();
 }
 
-// Theme page: renders theme/<name>/<tpl>.php inside layout.php
+// Theme page: renders theme/<name>/<tpl>.php inside layout.php. A template the theme does not have (the reader
+// account page, for one) falls back to the plain one in lib/views/front/, styled by assets/widgets.css.
 function ts_page(string $tpl, array $vars, array $meta = []): string
 {
     $theme = ts_cfg('paths')['theme'];
     $meta += ['title' => '', 'description' => ts_cfg('description'), 'canonical' => '', 'image' => '', 'type' => 'website',
         'noindex' => false, 'published' => '', 'modified' => '', 'tags' => [], 'jsonld' => null];
-    $content = ts_view($theme . '/' . $tpl . '.php', $vars);
+    // What widgets may need to know about the page being shown
+    $post = $vars['post'] ?? null;
+    $GLOBALS['ts_ctx'] = [
+        'kind' => $tpl === 'post' ? (($post['type'] ?? 'post') === 'page' ? 'page' : 'post') : ($tpl === 'home' ? 'home' : 'other'),
+        'url' => $meta['canonical'] ?: ts_abs(ltrim((string) ($GLOBALS['ts_path'] ?? '/'), '/')),
+        'title' => (string) ($post['title'] ?? ($meta['title'] ?: ts_cfg('title'))),
+        'post' => $post,
+    ];
+    $file = is_file($theme . '/' . $tpl . '.php') ? $theme . '/' . $tpl . '.php' : __DIR__ . '/views/front/' . $tpl . '.php';
+    $content = ts_view($file, $vars);
     $html = ts_view($theme . '/layout.php', ['content' => $content, 'meta' => $meta, 'pages' => $GLOBALS['ts_nav_pages'] ?? []]);
+    $bodyExtra = TSWidgets::body();
+    // Widgets: their stylesheet and script go in only on pages that show one, and site wide tags (Google Analytics) go in the head
+    $head = (!empty($GLOBALS['ts_need_css']) ? '<link rel="stylesheet" href="' . e(ts_file_v('assets/widgets.css')) . '">' . "\n" : '') . TSWidgets::head();
+    if ($head !== '' && ($at = stripos($html, '</head>')) !== false) $html = substr($html, 0, $at) . $head . substr($html, $at);
+    $tail = !empty($GLOBALS['ts_need_js']) ? '<script src="' . e(ts_file_v('assets/widgets.js')) . '" defer></script>' . "\n" : '';
     // Analytics: count this page view, and add the click counting script just before the end of the page
     TSAnalytics::view($tpl, (string) ($GLOBALS['ts_path'] ?? '/'));
-    if (($tag = ts_analytics_tag()) !== '') {
+    $tail = $bodyExtra . $tail . ts_analytics_tag();
+    if ($tail !== '') {
         $at = strripos($html, '</body>');
-        $html = $at === false ? $html . $tag : substr($html, 0, $at) . $tag . "\n" . substr($html, $at);
+        $html = $at === false ? $html . $tail : substr($html, 0, $at) . $tail . "\n" . substr($html, $at);
     }
     return $html;
 }

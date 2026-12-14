@@ -56,6 +56,12 @@ $probe = json_encode(['pretty' => ts_cfg('base') . '/ts-probe', 'exposed' => ts_
       </select></div><?= $note('comments') ?>
     </div>
 
+    <div class="field"><span class="lbl" id="lbl-members">Reader accounts <span class="muted">(readers can sign up, sign in and keep a profile)</span></span>
+      <div data-plugin-select class="manual"><select name="members"<?= $attr('members') ?>>
+        <?php foreach (['off' => 'Off', 'open' => 'On, anyone can sign up'] as $k => $label): ?><option value="<?= $k ?>"<?= $v('members') === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+      </select></div><?= $note('members') ?>
+    </div>
+
     <h2 id="analytics">Analytics</h2>
     <div class="grid2">
       <div class="field"><span class="lbl" id="lbl-analytics">Count visits and clicks <span class="muted">(see them under Analytics)</span></span>

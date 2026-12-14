@@ -14,7 +14,10 @@
   </div>
   <div class="list-head">
     <h1>Posts</h1>
-    <a class="btn primary" href="<?= e(ts_url('admin/new')) ?>"><i class="fas fa-plus"></i> New post</a>
+    <div class="btn-row">
+      <a class="btn" href="<?= e(ts_url('admin/import')) ?>"><i class="fas fa-file-import"></i> Import</a>
+    	<a class="btn primary" href="<?= e(ts_url('admin/new')) ?>"><i class="fas fa-plus"></i> New post</a>
+	</div>
   </div>
   <?php if (!empty($notice)): ?><p class="alert"><?= e($notice) ?></p><?php endif; ?>
   <?php if ($posts): ?>

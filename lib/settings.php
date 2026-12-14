@@ -18,6 +18,8 @@ function ts_defaults(): array
         'title' => 'My Blog', 'tagline' => '', 'description' => '', 'author' => '', 'language' => 'en',
         'timezone' => 'UTC', 'url' => '', 'store' => 'files', 'posts_per_page' => 8, 'date_format' => 'M j, Y',
         'feed_items' => 20, 'footer' => '', 'allow_html' => false, 'theme' => 'default',
+        'avatar' => '', 'logo' => '', 'banner' => '', 'theme_options' => [],  // pictures uploaded under Appearance (paths inside uploads/)
+        'members' => 'off',          // off | open: readers can create accounts
         'reading_progress' => true,  // progress bar at the top of post pages
         'scroll_shadow' => true,     // "keep reading" fade on post pages (loads jQuery and one plugin on post pages)
         'analytics' => 'off',        // off | on: page views and link clicks, shown in the admin

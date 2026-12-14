@@ -7,27 +7,30 @@ defined('TS_ROOT') or exit;
 // No cookies, no outside service. Nothing is recorded for the signed in author, for bots (they are only counted),
 // or for anything when the setting is off.
 
-final class TSAnalytics
-{
+final class TSAnalytics {
     public const MAX_FILE = 26214400;   // stop recording into a month file at 25 MB
     private const DOWNLOAD = 'zip|pdf|docx?|xlsx?|pptx?|csv|txt|rar|7z|gz|tgz|dmg|exe|msi|apk|mp3|mp4|mov|epub|iso';
 
-    public static function enabled(): bool { return ts_cfg('analytics', 'off') === 'on'; }
+    public static function enabled(): bool {
+        return ts_cfg('analytics', 'off') === 'on';
+    }
 
-    public static function ipMode(): string
-    {
+    public static function ipMode(): string {
         $m = (string) ts_cfg('analytics_ip', 'full');
         return in_array($m, ['masked', 'none'], true) ? $m : 'full';
     }
 
-    public static function days(): int { return max(7, min(730, (int) ts_cfg('analytics_days', 90))); }
+    public static function days(): int {
+        return max(7, min(730, (int) ts_cfg('analytics_days', 90)));
+    }
 
     // Files and secret
 
-    private static function file(string $ym): string { return ts_data_dir() . '/hits-' . $ym . '.php'; }
+    private static function file(string $ym): string {
+        return ts_data_dir() . '/hits-' . $ym . '.php';
+    }
 
-    private static function files(): array
-    {
+    private static function files(): array {
         $out = [];
         foreach (glob(ts_data_dir() . '/hits-????-??.php') ?: [] as $f) {
             if (preg_match('/hits-(\d{4}-\d{2})\.php$/', $f, $m)) $out[$m[1]] = $f;
@@ -36,64 +39,68 @@ final class TSAnalytics
         return $out;
     }
 
-    public static function size(): int
-    {
+    public static function size(): int {
         $n = 0;
         foreach (self::files() as $f) $n += (int) @filesize($f);
         return $n;
     }
 
-    private static function secret(): string
-    {
+    private static function secret(): string {
         $s = (string) (ts_data_read('state')['analytics_secret'] ?? '');
-        if ($s === '') { $s = bin2hex(random_bytes(16)); ts_state_set(['analytics_secret' => $s]); }
+        if ($s === '') {
+            $s = bin2hex(random_bytes(16));
+            ts_state_set(['analytics_secret' => $s]);
+        }
         return $s;
     }
 
     // The click script proves it was loaded from this site recently. One value per hour keeps pages cacheable.
-    public static function token(): string { return hash_hmac('sha256', 'track|' . intdiv(time(), 3600), self::secret()); }
+    public static function token(): string {
+        return hash_hmac('sha256', 'track|' . intdiv(time(), 3600), self::secret());
+    }
 
-    private static function tokenOk(string $t): bool
-    {
+    private static function tokenOk(string $t): bool {
         for ($i = 0; $i <= 48; $i++) if (hash_equals(hash_hmac('sha256', 'track|' . (intdiv(time(), 3600) - $i), self::secret()), $t)) return true;
         return false;
     }
 
     // Who is asking
 
-    public static function ip(): string
-    {
+    public static function ip(): string {
         $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
         return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
     }
 
-    public static function mask(string $ip): string
-    {
+    public static function mask(string $ip): string {
         if (strpos($ip, ':') === false) return preg_replace('/\.\d+$/', '.0', $ip);
         $bin = @inet_pton($ip);
         if ($bin === false) return '';
         return (string) inet_ntop(substr($bin, 0, 6) . str_repeat("\0", 10));
     }
 
-    public static function agent(string $ua): array
-    {
+    public static function agent(string $ua): array {
         $bot = preg_match('/bot|crawl|spider|slurp|fetch|monitor|preview|scan|curl|wget|python|java\/|go-http|libwww|headless|lighthouse|feed|rss|facebookexternalhit|embedly|validator|check/i', $ua)
             || $ua === '';
         $br = 'Other';
         foreach (['Edg' => 'Edge', 'OPR' => 'Opera', 'Opera' => 'Opera', 'SamsungBrowser' => 'Samsung', 'Firefox' => 'Firefox', 'FxiOS' => 'Firefox', 'CriOS' => 'Chrome', 'Chrome' => 'Chrome', 'Safari' => 'Safari'] as $needle => $name) {
-            if (stripos($ua, $needle) !== false) { $br = $name; break; }
+            if (stripos($ua, $needle) !== false) {
+                $br = $name;
+                break;
+            }
         }
         $os = 'Other';
         foreach (['Windows' => 'Windows', 'Android' => 'Android', 'iPhone' => 'iOS', 'iPad' => 'iOS', 'Mac OS' => 'macOS', 'CrOS' => 'ChromeOS', 'Linux' => 'Linux'] as $needle => $name) {
-            if (stripos($ua, $needle) !== false) { $os = $name; break; }
+            if (stripos($ua, $needle) !== false) {
+                $os = $name;
+                break;
+            }
         }
         $dv = preg_match('/iPad|Tablet/i', $ua) ? 'Tablet' : (preg_match('/Mobi|iPhone|Android.+Mobile/i', $ua) ? 'Mobile' : 'Desktop');
         return ['bot' => $bot, 'br' => $br, 'os' => $os, 'dv' => $dv];
     }
 
     // Is this request one to leave out? The author, non page requests, browser prefetching.
-    private static function skip(): bool
-    {
+    private static function skip(): bool {
         if (!self::enabled() || self::ip() === '') return true;
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return true;
         if (stripos((string) ($_SERVER['HTTP_PURPOSE'] ?? '') . ($_SERVER['HTTP_SEC_PURPOSE'] ?? ''), 'prefetch') !== false) return true;
@@ -102,8 +109,7 @@ final class TSAnalytics
 
     // Recording
 
-    private static function write(array $row): void
-    {
+    private static function write(array $row): void {
         $f = self::file(date('Y-m'));
         $new = !is_file($f);
         if (!$new && (int) @filesize($f) > self::MAX_FILE) return;
@@ -114,8 +120,7 @@ final class TSAnalytics
         self::prune();
     }
 
-    private static function base(string $kind, string $path): array
-    {
+    private static function base(string $kind, string $path): array {
         $ip = self::ip();
         $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
         $a = self::agent($ua);
@@ -130,8 +135,7 @@ final class TSAnalytics
     }
 
     // Called by ts_page() for every page the visitor sees
-    public static function view(string $tpl, string $path): void
-    {
+    public static function view(string $tpl, string $path): void {
         if (self::skip() || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
         $row = self::base($tpl === '404' ? 'm' : 'v', $path);
         $ref = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
@@ -144,8 +148,7 @@ final class TSAnalytics
     }
 
     // Called by the click script
-    public static function click(array $in): bool
-    {
+    public static function click(array $in): bool {
         if (self::skip() || !self::tokenOk((string) ($in['token'] ?? ''))) return false;
         $u = trim((string) ($in['u'] ?? ''));
         $from = (string) ($in['from'] ?? '/');
@@ -166,14 +169,12 @@ final class TSAnalytics
         return true;
     }
 
-    public static function isDownload(string $url): bool
-    {
+    public static function isDownload(string $url): bool {
         return (bool) preg_match('/\.(' . self::DOWNLOAD . ')$/i', (string) parse_url($url, PHP_URL_PATH));
     }
 
     // Retention: once a day, drop whole months that are past it and trim the oldest month that is partly past it
-    public static function prune(): void
-    {
+    public static function prune(): void {
         $state = ts_data_read('state');
         $today = date('Y-m-d');
         if (($state['analytics_pruned'] ?? '') === $today) return;
@@ -182,7 +183,10 @@ final class TSAnalytics
         foreach (self::files() as $ym => $f) {
             $start = strtotime($ym . '-01 00:00:00');
             $end = strtotime('+1 month', $start);
-            if ($end <= $cut) { @unlink($f); continue; }
+            if ($end <= $cut) {
+                @unlink($f);
+                continue;
+            }
             if ($start >= $cut) continue;
             $keep = [];
             $h = @fopen($f, 'r');
@@ -194,12 +198,14 @@ final class TSAnalytics
             }
             fclose($h);
             $tmp = $f . '.' . bin2hex(random_bytes(3)) . '.tmp';
-            if (@file_put_contents($tmp, TS_GUARD . ($keep ? implode("\n", $keep) . "\n" : ''), LOCK_EX) !== false) { @chmod($tmp, 0600); @rename($tmp, $f) || @unlink($tmp); }
+            if (@file_put_contents($tmp, TS_GUARD . ($keep ? implode("\n", $keep) . "\n" : ''), LOCK_EX) !== false) {
+                @chmod($tmp, 0600);
+                @rename($tmp, $f) || @unlink($tmp);
+            }
         }
     }
 
-    public static function clear(): void
-    {
+    public static function clear(): void {
         foreach (self::files() as $f) @unlink($f);
         @unlink(ts_data_dir() . '/ipinfo.php');
     }
@@ -207,8 +213,7 @@ final class TSAnalytics
     // Reading
 
     // Calls $fn(array $row) for every row from $from to $to (unix times), oldest first
-    public static function each(int $from, int $to, callable $fn): void
-    {
+    public static function each(int $from, int $to, callable $fn): void {
         $n = 0;
         foreach (self::files() as $ym => $f) {
             $start = strtotime($ym . '-01 00:00:00');
@@ -220,31 +225,61 @@ final class TSAnalytics
                 $r = json_decode($line, true);
                 if (!is_array($r) || !isset($r['t']) || $r['t'] < $from || $r['t'] > $to) continue;
                 $fn($r);
-                if (++$n >= 1000000) { fclose($h); return; }
+                if (++$n >= 1000000) {
+                    fclose($h);
+                    return;
+                }
             }
             fclose($h);
         }
     }
 
-    public static function report(int $days): array
-    {
+    public static function report(int $days): array {
         $days = max(1, min(730, $days));
         $to = time();
         $today = strtotime('today');
         $fromDay = strtotime('-' . ($days - 1) . ' days', $today);
-        $r = ['days' => $days, 'views' => 0, 'clicks' => 0, 'bots' => 0, 'misses' => 0, 'visitors' => [], 'series' => [],
-            'pages' => [], 'refs' => [], 'links' => [], 'br' => [], 'os' => [], 'dv' => [], 'ips' => [], 'miss' => [], 'recent' => [],
-            'firstDay' => null, 'todayViews' => 0, 'todayVisitors' => []];
-        for ($i = 0; $i < $days; $i++) { $d = date('Y-m-d', strtotime('+' . $i . ' days', $fromDay)); $r['series'][$d] = ['views' => 0, 'vis' => [], 'clicks' => 0]; }
-        $bump = function (array &$a, string $k, int $n = 1) { $a[$k] = ($a[$k] ?? 0) + $n; };
+        $r = [
+            'days' => $days,
+            'views' => 0,
+            'clicks' => 0,
+            'bots' => 0,
+            'misses' => 0,
+            'visitors' => [],
+            'series' => [],
+            'pages' => [],
+            'refs' => [],
+            'links' => [],
+            'br' => [],
+            'os' => [],
+            'dv' => [],
+            'ips' => [],
+            'miss' => [],
+            'recent' => [],
+            'firstDay' => null,
+            'todayViews' => 0,
+            'todayVisitors' => []
+        ];
+        for ($i = 0; $i < $days; $i++) {
+            $d = date('Y-m-d', strtotime('+' . $i . ' days', $fromDay));
+            $r['series'][$d] = ['views' => 0, 'vis' => [], 'clicks' => 0];
+        }
+        $bump = function (array &$a, string $k, int $n = 1) {
+            $a[$k] = ($a[$k] ?? 0) + $n;
+        };
         $recent = [];
         self::each($fromDay, $to, function ($x) use (&$r, $bump, &$recent, $today) {
             $d = date('Y-m-d', $x['t']);
             $k = $x['k'] ?? 'v';
-            if ($k === 'b') { $r['bots']++; return; }
+            if ($k === 'b') {
+                $r['bots']++;
+                return;
+            }
             $v = (string) ($x['v'] ?? '');
-            if ($k === 'm') { $r['misses']++; $bump($r['miss'], (string) $x['p']); }
-            elseif ($k === 'c') {
+            if ($k === 'm') {
+                $r['misses']++;
+                $bump($r['miss'], (string) $x['p']);
+            } elseif ($k === 'c') {
                 $r['clicks']++;
                 $r['series'][$d]['clicks']++;
                 $key = (string) ($x['u'] ?? '');
@@ -255,10 +290,16 @@ final class TSAnalytics
             } else {
                 $r['views']++;
                 $r['series'][$d]['views']++;
-                if ($v !== '') { $r['series'][$d]['vis'][$v] = 1; $r['visitors'][$v] = 1; }
+                if ($v !== '') {
+                    $r['series'][$d]['vis'][$v] = 1;
+                    $r['visitors'][$v] = 1;
+                }
                 $bump($r['pages'], (string) $x['p']);
                 if (!empty($x['r'])) $bump($r['refs'], (string) $x['r']);
-                if ($x['t'] >= $today) { $r['todayViews']++; if ($v !== '') $r['todayVisitors'][$v] = 1; }
+                if ($x['t'] >= $today) {
+                    $r['todayViews']++;
+                    if ($v !== '') $r['todayVisitors'][$v] = 1;
+                }
             }
             if ($k !== 'm') foreach (['br', 'os', 'dv'] as $f) if (!empty($x[$f]) && $k === 'v') $bump($r[$f], (string) $x[$f]);
             if (!empty($x['ip'])) {
@@ -288,8 +329,7 @@ final class TSAnalytics
     // hovers an address, never automatically, and remembered for 30 days (data/ipinfo.php).
     public const LOOKUP = 'https://www.publicsofttools.com/api/ip-geolocation?ip=';
 
-    public static function lookup(string $ip): array
-    {
+    public static function lookup(string $ip): array {
         if (!filter_var($ip, FILTER_VALIDATE_IP)) return ['ok' => false, 'error' => 'That is not an IP address.'];
         if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return ['ok' => true, 'ip' => $ip, 'local' => true, 'data' => []];
         $cache = ts_data_read('ipinfo');
@@ -306,21 +346,24 @@ final class TSAnalytics
         $walk = function ($a, string $prefix, int $depth) use (&$walk, &$flat) {
             foreach ($a as $k => $v) {
                 $key = $prefix === '' ? (string) $k : $prefix . ' ' . $k;
-                if (is_array($v)) { if ($depth < 2) $walk($v, $key, $depth + 1); }
-                elseif (is_scalar($v) && $v !== '' && $v !== null && count($flat) < 40) $flat[mb_substr($key, 0, 40)] = is_bool($v) ? ($v ? 'yes' : 'no') : mb_substr((string) $v, 0, 160);
+                if (is_array($v)) {
+                    if ($depth < 2) $walk($v, $key, $depth + 1);
+                } elseif (is_scalar($v) && $v !== '' && $v !== null && count($flat) < 40) $flat[mb_substr($key, 0, 40)] = is_bool($v) ? ($v ? 'yes' : 'no') : mb_substr((string) $v, 0, 160);
             }
         };
         $walk($json, '', 0);
         if (!$flat) return ['ok' => false, 'error' => 'The lookup service had no details for this address.'];
         $cache[$ip] = ['t' => time(), 'd' => $flat];
-        if (count($cache) > 500) { uasort($cache, fn($a, $b) => $b['t'] <=> $a['t']); $cache = array_slice($cache, 0, 400, true); }
+        if (count($cache) > 500) {
+            uasort($cache, fn($a, $b) => $b['t'] <=> $a['t']);
+            $cache = array_slice($cache, 0, 400, true);
+        }
         ts_data_write('ipinfo', $cache);
         return ['ok' => true, 'ip' => $ip, 'data' => $flat];
     }
 
     // CSV of the raw log for a range of days
-    public static function csv(int $days): void
-    {
+    public static function csv(int $days): void {
         $out = fopen('php://output', 'w');
         fputcsv($out, ['time', 'type', 'path', 'clicked address', 'referrer', 'ip address', 'browser', 'system', 'device'], ',', '"', '');
         $safe = static fn($s) => is_string($s) && $s !== '' && strpos("=+-@\t\r", $s[0]) !== false ? "'" . $s : $s;
@@ -333,8 +376,7 @@ final class TSAnalytics
 }
 
 // The small script that records link clicks, added to every public page when analytics are on
-function ts_analytics_tag(): string
-{
+function ts_analytics_tag(): string {
     if (!TSAnalytics::enabled() || !empty($GLOBALS['ts_admin'])) return '';
     return '<script src="' . e(ts_file_v('assets/track.js')) . '" data-endpoint="' . e(ts_url('track')) . '" data-token="' . e(TSAnalytics::token()) . '" defer></script>';
 }

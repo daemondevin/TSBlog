@@ -36,11 +36,11 @@ $canon = $meta['canonical'];
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap head-row">
-    <a class="brand" href="<?= e(ts_url()) ?>"><?= e(ts_cfg('title')) ?></a>
+    <?= ts_logo('brand', '<a class="brand" href="' . e(ts_url()) . '">' . e(ts_cfg('title')) . '</a>') ?>
     <nav class="nav" aria-label="Main">
       <a href="<?= e(ts_url()) ?>">Home</a>
       <a href="<?= e(ts_url('tags')) ?>">Tags</a>
-      <?php foreach ($pages as $pg): ?><a href="<?= e(ts_url($pg['slug'])) ?>"><?= e($pg['title']) ?></a><?php endforeach; ?>
+      <?php foreach ($pages as $pg): ?><a href="<?= e(ts_nav_href($pg)) ?>"<?= ts_nav_attr($pg) ?>><?= e($pg['title']) ?></a><?php endforeach; ?>
     </nav>
     <form class="search" action="<?= e(ts_url('search')) ?>" role="search"><?= ts_route_field('search') ?>
       <input type="search" name="q" placeholder="Search" aria-label="Search" value="<?= e($_GET['q'] ?? '') ?>">
@@ -52,6 +52,7 @@ $canon = $meta['canonical'];
 </header>
 <main id="main" class="wrap"><?= $content ?></main>
 <footer class="site-foot">
+  <?php if ($fw = ts_widgets('footer')): ?><div class="wrap foot-widgets"><?= $fw ?></div><?php endif; ?>
   <div class="wrap foot-row">
     <span>&copy; <?= date('Y') ?> <?= e(ts_cfg('author') ?: ts_cfg('title')) ?><?= ts_cfg('footer') ? ' · ' . e(ts_cfg('footer')) : '' ?></span>
     <span><a href="<?= e(ts_url('feed.xml')) ?>">RSS</a> · <a href="<?= e(ts_url('sitemap.xml')) ?>">Sitemap</a></span>

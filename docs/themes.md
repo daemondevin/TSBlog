@@ -8,10 +8,35 @@ A theme controls everything readers see. The default theme is small on purpose: 
 | - | - |
 | `default` | Small and quiet: one column, system serif text, about 6 KB of CSS |
 | `themestrap` | A blog layout in the style of Themestrap: sticky header, page header with breadcrumb, large entries with a date badge, a sidebar (search, categories, recent and updated posts, tags) and a dark footer. It shows every [entry format](writing.md#entry-formats): a standard image, a slider, a gallery with a lightbox, video, audio and CodePen embeds |
+| `nowadays` | A dark fixed header, a big title band (with an optional banner picture), post cards with the title over the picture and a green date box, and a flat sidebar. One theme, three layouts: sidebar on the right, sidebar on the left, or full width (the sidebar widgets move to a row under the posts). Fades posts in as you scroll with the Themestrap Reveal plugin |
+| `okiro` | Soft pastel cards with rounded corners and Nunito type, the menu on the left and the name in the middle. A featured strip, a big first post with its picture beside it, a card grid, a "load more" button, a subscribe block and a four column footer. Two looks, Light and Dark (or Automatic), plus options for pastel or plain cards, the featured strip and the big first post |
+| `genki` | Big Garamond headlines over a soft colour wash (or your banner picture), tall rounded picture cards with the title written on them, an avatar strip of authors, a featured row, a "load more" button, a subscribe block and a four column footer. Three looks, Light, Dark and Sepia (or Automatic), plus options for the hero, the feed layout (mosaic, grid, list), the authors strip and the featured row |
+| `onedollar` | Clean white and navy finance-blog look with Inter type: a centered headline with a count badge, a wide featured card (words left, picture right), soft white post cards with topic pills, reading time and a "Written by / Posted on" strip, a grey band for the list, a mission statement, a newsletter panel, a Categories page of picture cards ("Let's talk Savings.") and a grey footer with a privacy link. Three looks, Light, Dark and Mint (or Automatic), plus options for the headline, the featured post, the post layout (three or two per row, or one row per post) and the mission statement |
+| `slowfeed` | A calm social-feed style blog: a left menu, a feed of posts with round avatars, handle, age and picture, tabs for Latest and your top topics, and a right column with an author card and a "Trending in the archive" topic list. A Topics page with post counts, a long reads list, long-form post pages in a serif face with a Subscribe button in the byline, and an About page that gets a profile header with real counts (posts, topics, writing since). Three looks, Light, Dark and Sand (or Automatic), plus options for the layout (three columns, menu on top with a right column, or one reading column), the feed tabs, the headline and the long reads list |
 
 Choose one in Settings (Theme) or with `'theme' => 'themestrap'` in `config.php`. To recolor `themestrap`, change `--accent` (and the dark mode value under `[data-theme=dark]`) at the top of its `style.css`.
 
 The `themestrap` theme has no dependencies: its slider, lightbox, tabs, menu and dark mode are one small `theme.js`. It does not need Bootstrap, jQuery (except the optional "keep reading" fade) or an icon font.
+
+## Theme options
+
+A theme can offer choices under **Appearance**, such as a page layout. Declare them in `theme.json`:
+
+```json
+{
+  "banner": "Shown behind the page titles.",
+  "options": {
+    "layout": {
+      "label": "Page layout",
+      "desc": "Where the sidebar goes.",
+      "default": "right",
+      "choices": { "right": "Sidebar on the right", "left": "Sidebar on the left", "full": "Full width" }
+    }
+  }
+}
+```
+
+In a template, `ts_theme_option('layout')` returns the visitor-facing value (the admin's choice, or the default). `"banner"` adds a banner picture upload; `ts_banner_url()` returns its address or an empty string. `ts_widget_inline('newsletter')` prints one widget with its default settings, for a built in block that the admin can replace with widgets in an area. Choices are kept per theme, so switching themes and back loses nothing. The blog's security rules forbid inline styles, so show a banner with an `<img>`, not a CSS background.
 
 ## Make your own theme
 
@@ -195,3 +220,5 @@ These make the built-in features work, so keep them when you restyle:
 | The `<title>`, description, canonical and Open Graph tags | They are your SEO |
 | The JSON-LD `<script type="application/ld+json">` block | Structured data for search engines |
 | `data-theme-toggle` on the dark mode button, and `theme.js` in the `<head>` | The toggle, and no flash of the wrong theme on load |
+
+The `nowadays`, `okiro`, `genki`, `onedollar` and `slowfeed` themes bundle their fonts in their own `fonts` folder (SIL Open Font License), because the default security policy blocks Google Fonts.

@@ -1,5 +1,6 @@
 <?php defined('TS_ROOT') or exit(); // Variables: $items, $titles, $csrf
 $filter = in_array($_GET['show'] ?? '', ['pending', 'approved', 'spam'], true) ? $_GET['show'] : 'all';
+$items = isset($items) && is_array($items) ? $items : [];
 $count = ['all' => count($items), 'pending' => 0, 'approved' => 0, 'spam' => 0];
 foreach ($items as $it) $count[$it['status']]++;
 ?>

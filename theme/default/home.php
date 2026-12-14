@@ -23,3 +23,4 @@
   <span><?php if ($older): ?><a href="<?= e($older) ?>" rel="next">Older &rarr;</a><?php endif; ?></span>
 </nav>
 <?php endif; ?>
+<?php if ($hw = ts_widgets('home-below')): ?><div class="ts-home-widgets"><?= $hw ?></div><?php endif; ?>

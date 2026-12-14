@@ -95,7 +95,7 @@ if (!function_exists('tsx_icon')) {
     function tsx_meta(array $p, bool $readMore = false): string
     {
         $o = '<div class="post-meta">';
-        if (ts_cfg('author') !== '') $o .= '<span>' . tsx_icon('user') . ' By ' . e(ts_cfg('author')) . '</span>';
+        if (ts_cfg('author') !== '') $o .= '<span>' . ts_avatar('ts-by-av', tsx_icon('user')) . ' By ' . e(ts_cfg('author')) . '</span>';
         if (!empty($p['tags'])) $o .= '<span>' . tsx_icon('folder') . ' ' . tsx_tag_links($p['tags']) . '</span>';
         if (isset($p['minutes'])) $o .= '<span>' . tsx_icon('clock') . ' ' . (int) $p['minutes'] . ' min read</span>';
         if ($readMore) $o .= '<span class="tsx-more"><a class="btn-xs" href="' . e(ts_url($p['slug'])) . '">Read more</a></span>';

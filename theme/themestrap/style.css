@@ -247,3 +247,16 @@ a.page-link:hover{border-color:var(--accent);color:var(--accent)}
 .tsc-submit{padding:.6rem 1.3rem;border:0;border-radius:6px;background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:700;cursor:pointer}.tsc-submit:disabled{opacity:.6;cursor:wait}
 .tsc-replying{display:flex;gap:.8rem;margin:0 0 .8rem;padding:.4rem .7rem;border-radius:6px;background:var(--surface);font-size:.9rem}.tsc-replying[hidden]{display:none}
 .tsc-flash .alert{margin-bottom:1rem}
+
+/* Widgets placed in the footer columns inherit the footer look */
+.tsx-foot-widget .ts-widgets{margin:0}
+.tsx-foot-widget .ts-widget{background:none;border:0;padding:0;margin:0 0 1.5rem;box-shadow:none;color:var(--dark-fg)}
+.tsx-foot-widget .ts-w-title{color:#fff;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;margin:0 0 1rem}
+.tsx-foot-widget a{color:var(--dark-fg)}
+.tsx-foot-widget a:hover{color:#fff}
+.tsx-foot-widget input,.tsx-foot-widget textarea{background:rgba(255,255,255,.06);border-color:var(--dark-line);color:#fff}
+.tsx-foot-widget ul{list-style:none;margin:0;padding:0}
+.tsx-foot-widget .ts-w-list li{border-top:1px dotted var(--dark-line);padding:.3rem 0}.tsx-foot-widget .ts-w-list li:first-child{border-top:0}
+.tsx-foot-widget li a,.tsx-foot-widget .ts-w-tags a{border:0;text-decoration:none;box-shadow:none}
+.tsx-foot-widget li a:hover{color:#fff}
+.tsx-foot-widget .ts-w-follow a,.tsx-foot-widget .ts-follow a{color:#fff}

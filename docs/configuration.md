@@ -168,6 +168,7 @@ Every key:
 | `update_public_key` | built in | The key update packages must be signed with. `config.php` only |
 | `update_allow_insecure` | `false` | Allow `http://localhost` update addresses, for testing. `config.php` only |
 | `analytics` | `off` | `off` or `on`. See [Analytics](analytics.md) |
+| `members` | `off` | `off` or `open`. Reader accounts. See [Widgets](widgets.md) |
 | `analytics_ip` | `full` | `full`, `masked` or `none` |
 | `analytics_days` | `90` | How long records are kept (7 to 730) |
 | `ip_lookup_url` | built in | Advanced, `config.php` only. The address of the IP lookup service, ending in `?ip=`. See [Analytics](analytics.md) |

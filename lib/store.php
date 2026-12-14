@@ -7,7 +7,8 @@ defined('TS_ROOT') or exit;
 abstract class TSStore
 {
     public const RESERVED = ['ts-probe', 'admin', 'tag', 'tags', 'page', 'search', 'feed', 'feed.xml', 'sitemap.xml',
-        'robots.txt', 'uploads', 'theme', 'assets', 'data', 'content', 'lib', 'index', 'api', 'comment', 'comments', 'track'];
+        'robots.txt', 'uploads', 'theme', 'assets', 'data', 'content', 'lib', 'index', 'api', 'comment', 'comments', 'track',
+        'subscribe', 'account', 'member', 'members', 'ts-ga.js'];
 
     abstract public function index(): array;           // every post, without 'body'
     abstract public function get(string $slug): ?array; // one post, with 'body'
@@ -54,6 +55,7 @@ abstract class TSStore
         if (in_array($slug, self::RESERVED, true)) $errors[] = "The address “{$slug}” is reserved. Choose another.";
         if (!self::validSlug($slug)) $errors[] = 'The address may only use letters, numbers and dashes.';
         if ($slug !== $oldSlug && $this->get($slug)) $errors[] = "Another post already uses the address “{$slug}”.";
+        if ($slug !== $oldSlug && function_exists('ts_link_find') && ts_link_find($slug)) $errors[] = "A custom link already uses the address “{$slug}”.";
 
         $ts = strtotime((string) ($in['date'] ?? ''));
         $date = date('Y-m-d H:i', $ts ?: time());

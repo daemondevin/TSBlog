@@ -172,3 +172,28 @@ details>.field{margin-bottom:.9rem}
 :root[data-theme=dark] [data-hovercard-content].a-ipcard.ts-hc-side-top::after{border-top-color:var(--panel)}
 [data-hovercard-content].a-ipcard.ts-hc-side-bottom::after{border-bottom-color:var(--panel)}[data-hovercard-content].a-ipcard.ts-hc-side-top::after{border-top-color:var(--panel)}
 [data-hovercard-content].a-ipcard.ts-hc-side-bottom::before{border-bottom-color:var(--line)}[data-hovercard-content].a-ipcard.ts-hc-side-top::before{border-top-color:var(--line)}
+.subform{display:flex;flex-direction:column;gap:.9rem;padding:1rem;border:1px dashed var(--line);border-radius:10px}.subform h3{font-size:1rem}
+.subform label{display:flex;flex-direction:column;gap:.3rem;font-weight:600;font-size:.88rem}.subform label.check{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:start;font-weight:400}.subform label.check input{width:auto;margin:.22rem 0 0}
+.rows.links li{padding:.55rem .7rem}.rows.links .grip{border:0;background:none;color:var(--muted);padding:.4rem .5rem;cursor:grab}.rows.links .lmain{flex:1;min-width:0;overflow-wrap:anywhere}.rows.links .lbadges{margin-left:.5rem;display:inline-flex;gap:.3rem}
+.empty-note{margin:0}
+.btn.warn{color:var(--warn)}
+.w-layout{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:1.2rem;align-items:start}@media (max-width:56rem){.w-layout{grid-template-columns:1fr}}
+.w-palette{position:sticky;top:1rem}.w-types{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;max-height:60vh;overflow:auto}
+.w-type{display:flex;gap:.7rem;align-items:flex-start;width:100%;padding:.55rem .65rem;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.w-type:hover:not(:disabled){border-color:var(--accent)}.w-type:disabled{opacity:.5;cursor:default}.w-type i{width:1.2rem;margin-top:.15rem;text-align:center;color:var(--accent)}.w-type span{display:flex;flex-direction:column;min-width:0}.w-type small{font-size:.76rem;line-height:1.3}
+.w-areas{display:grid;gap:1.2rem;min-width:0}.w-hint{margin:0}
+.w-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;min-height:.5rem}
+.w-item{border:1px solid var(--line);border-radius:8px;background:var(--bg)}.w-item.open{border-color:var(--accent)}
+.w-head{display:flex;align-items:center;gap:.5rem;padding:.35rem .5rem}.w-head .grip{border:0;background:none;color:var(--muted);padding:.4rem .5rem;cursor:grab}
+.w-ico{color:var(--accent);width:1.1rem;text-align:center}
+.w-toggle{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:.2rem 0;cursor:pointer}.w-toggle span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
+.w-body{display:flex;flex-direction:column;gap:.8rem;padding:.2rem .9rem 1rem;border-top:1px solid var(--line)}.w-body[hidden]{display:none}.w-body>*:first-child{margin-top:.8rem}
+.w-body label{display:flex;flex-direction:column;gap:.3rem;font-weight:600;font-size:.88rem}.w-body label.check{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:start;font-weight:400}.w-body label.check input{width:auto;margin:.22rem 0 0}.w-body label small{font-weight:400}
+.w-body .field{display:flex;flex-direction:column;gap:.3rem}.w-body .field .lbl{font-weight:600;font-size:.88rem}
+.w-body textarea.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84rem}
+.w-checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.1rem .8rem;border:0;margin:0;padding:0}.w-checks legend{font-weight:600;font-size:.88rem;margin-bottom:.4rem;padding:0}
+.w-empty{margin:0;padding:.6rem;border:1px dashed var(--line);border-radius:8px;text-align:center}.w-empty[hidden]{display:none}
+.w-warn{margin:.8rem 0 0}
+.audience .rows li{padding:.5rem .8rem}.audience .who{flex:1;min-width:0;overflow-wrap:anywhere}.audience .when{font-size:.82rem}
+.adm-av{display:inline-grid;place-items:center;width:2rem;height:2rem;margin-left:.7rem;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:.85rem;overflow:hidden;flex:0 0 auto}.adm-av.ts-has-pic{padding:0;font-size:0}.adm-av .ts-pic{width:100%;height:100%;object-fit:cover}
+#opt-form .field{margin-bottom:1.1rem}#opt-form .field>small{display:block;margin:.1rem 0 .4rem}

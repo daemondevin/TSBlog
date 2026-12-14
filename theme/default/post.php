@@ -6,7 +6,7 @@
   <?php if (!$live): ?><p class="notice">Preview: this <?= $post['status'] === 'draft' ? 'draft is' : 'post is scheduled and' ?> only visible to you. <a href="<?= e(ts_url('admin/edit/' . $post['slug'])) ?>">Edit</a></p><?php endif; ?>
   <header>
     <?php if ($post['type'] === 'post'): ?>
-    <div class="meta"><time datetime="<?= e(date('c', strtotime($post['date']))) ?>"><?= e(ts_date($post['date'])) ?></time> · <?= (int) $post['minutes'] ?> min read<?php if (!empty($GLOBALS['ts_admin']) && $live): ?> · <a href="<?= e(ts_url('admin/edit/' . $post['slug'])) ?>">Edit</a><?php endif; ?></div>
+    <div class="meta"><?= ts_avatar('ts-by-av', '') ?><time datetime="<?= e(date('c', strtotime($post['date']))) ?>"><?= e(ts_date($post['date'])) ?></time> · <?= (int) $post['minutes'] ?> min read<?php if (!empty($GLOBALS['ts_admin']) && $live): ?> · <a href="<?= e(ts_url('admin/edit/' . $post['slug'])) ?>">Edit</a><?php endif; ?></div>
     <?php endif; ?>
     <h1><?= e($post['title']) ?></h1>
     <?php if ($m = ts_media($post)): ?><?= TSMedia::html($m) ?>
@@ -15,6 +15,7 @@
   <div class="prose"><?= $post['html'] ?></div>
   <?php if ($post['tags']): ?><p class="tags"><?php foreach ($post['tags'] as $t): ?><a href="<?= e(ts_url('tag/' . mb_strtolower($t))) ?>"><?= e($t) ?></a><?php endforeach; ?></p><?php endif; ?>
 </article>
+<?php $ab = ts_author_box(); $aw = ts_widgets('after-post'); if ($ab || $aw): ?><div class="ts-after-post"><?= $ab . $aw ?></div><?php endif; ?>
 <?php if ($prev || $next): ?>
 <nav class="pager post-nav" aria-label="More posts">
   <span><?php if ($prev): ?><small>Older</small><a href="<?= e(ts_url($prev['slug'])) ?>" rel="prev">&larr; <?= e($prev['title']) ?></a><?php endif; ?></span>

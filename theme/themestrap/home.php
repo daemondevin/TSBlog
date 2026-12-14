@@ -38,3 +38,4 @@ if (isset($search)) {
   </nav>
 <?php endif; ?>
 </div>
+<?php if ($hw = ts_widgets('home-below')): ?><div class="ts-home-widgets"><?= $hw ?></div><?php endif; ?>

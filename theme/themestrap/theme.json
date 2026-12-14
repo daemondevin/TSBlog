@@ -1,0 +1,15 @@
+{
+  "logo": true,
+  "areas": {
+    "sidebar": "Sidebar",
+    "home-below": "Below the post list",
+    "after-post": "Below each post",
+    "footer": "Footer, full width",
+    "footer-1": "Footer, first column",
+    "footer-2": "Footer, second column",
+    "footer-3": "Footer, third column",
+    "footer-4": "Footer, fourth column"
+  },
+  "avatar": "Shown beside your name on posts and in the author box.",
+  "darkmode": true
+}

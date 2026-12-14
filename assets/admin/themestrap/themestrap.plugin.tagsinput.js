@@ -172,9 +172,9 @@
             self.tags         = [];
             self.initialValue = self.options.wrapper.val();
 
-            self.$container = $('<div class="ts-tagsinput" role="group" aria-label="Email addresses"></div>');
+            self.$container = $('<div class="ts-tagsinput" role="group"></div>').attr('aria-label', self.options.groupLabel);
             self.$tagArea   = $('<span class="ts-tagsinput-tags"></span>');
-            self.$field     = $('<input type="text" class="ts-tagsinput-field" autocomplete="off" aria-label="Add address" />');
+            self.$field     = $('<input type="text" class="ts-tagsinput-field" autocomplete="off" />').attr('aria-label', self.options.inputLabel);
 
             if (self.options.placeholder) {
                 self.$field.attr('placeholder', self.options.placeholder);
@@ -294,8 +294,9 @@
 
             const $tag = $(`<span class="ts-tag"></span>`)
                 .text(tag)
-                .append(' <button type="button" class="ts-tag-remove" aria-label="Remove">&times;</button>')
+                .append(' <button type="button" class="ts-tag-remove">&times;</button>')
                 .data('ts-tag', tag);
+            $tag.find('.ts-tag-remove').attr('aria-label', this.options.removeLabel);
             self.$tagArea.append($tag);
             return { status: 'added', tag };
         }
@@ -397,6 +398,9 @@
 
     PluginTagsInput.defaults = {
         placeholder:   'Add address...',
+        groupLabel:    'Email addresses',
+        inputLabel:    'Add address',
+        removeLabel:   'Remove',
         validateEmail: true,
         separators:    ',;\n\t',    // what ends a tag when text is pasted or dropped. A comma always does. '' for commas only
         splitOnSpace:  'auto',        // also split on whitespace. 'auto' follows validateEmail: addresses never contain spaces, keywords often do

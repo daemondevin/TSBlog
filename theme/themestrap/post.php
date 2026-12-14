@@ -22,6 +22,7 @@ tsx_head($post['title'], $isPost ? [['Home', ts_url()], ['Blog', ts_url()], [$po
 <?php endif; ?>
     </div>
   </article>
+<?php $ab = ts_author_box(); $aw = ts_widgets('after-post'); if ($ab || $aw): ?><div class="ts-after-post"><?= $ab . $aw ?></div><?php endif; ?>
 <?php if ($prev || $next): ?>
   <nav class="tsx-postnav" aria-label="More posts">
     <span><?php if ($prev): ?><small>Older</small><a href="<?= e(ts_url($prev['slug'])) ?>" rel="prev"><?= e($prev['title']) ?></a><?php endif; ?></span>

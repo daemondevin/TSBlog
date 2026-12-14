@@ -87,7 +87,7 @@ if ($first === 'admin') {
 ts_headers();
 $admin = ts_is_admin();
 $GLOBALS['ts_admin'] = $admin;
-$GLOBALS['ts_nav_pages'] = $store->published('page');
+$GLOBALS['ts_nav_pages'] = ts_nav_items($store->published('page'));
 
 $perPage = max(1, (int) $cfg['posts_per_page']);
 $pageNum = static fn($v) => max(1, (int) $v);
@@ -156,6 +156,20 @@ if ($first === 'search' && count($seg) === 1) {
     exit;
 }
 
+// Readers: newsletter sign up and accounts
+if (($first === 'subscribe' && count($seg) === 1) || ($first === 'account' && count($seg) <= 2)) {
+    ts_front_readers($seg, $store);
+    exit;
+}
+
+// The Google tag's start up code, kept in its own file because pages may not run inline scripts
+if ($path === '/ts-ga.js') {
+    $js = TSWidgets::gaScript();
+    if ($js === '') ts_not_found();
+    ts_send($js, 'application/javascript; charset=utf-8');
+    exit;
+}
+
 // Link click counting (a tiny message from assets/track.js)
 if ($first === 'track' && count($seg) === 1) {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') TSAnalytics::click($_POST);
@@ -196,6 +210,9 @@ if ($path === '/robots.txt') {
     ts_send("User-agent: *\nDisallow: " . $cfg['base'] . "/admin\nDisallow: " . $cfg['base'] . "/search\n\nSitemap: " . ts_abs('sitemap.xml') . "\n", 'text/plain; charset=utf-8');
     exit;
 }
+
+// A custom link: a short address that sends the visitor somewhere else
+if (($link = ts_link_find($path)) !== null) ts_redirect(ts_link_href($link), (int) ($link['code'] ?? 302));
 
 // Single post or page
 if (count($seg) === 1 && TSStore::validSlug($first)) {

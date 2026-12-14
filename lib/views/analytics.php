@@ -15,6 +15,7 @@ $rows = function (array $items, int $total, callable $label = null, int $max = 1
 };
 $kinds = ['v' => 'View', 'c' => 'Click', 'm' => 'Not found'];
 // Chart
+/** @var array $r Report data provided by the analytics controller. */
 $s = $r['series']; $dates = array_keys($s); $cnt = max(1, count($dates));
 $maxV = max(1, ...array_values(array_map(fn($x) => $x["views"], $s)));
 $W = 720; $H = 170; $pad = 24; $bw = ($W - 8) / $cnt;
@@ -23,14 +24,14 @@ $W = 720; $H = 170; $pad = 24; $bw = ($W - 8) / $cnt;
   <div class="list-head">
     <h1>Analytics</h1>
     <div class="a-tools">
-      <a class="btn" href="<?= e(ts_url('admin/analytics/export', ['days' => $days])) ?>"><i class="fas fa-download"></i> Export CSV</a>
-      <button class="btn warn" type="button" id="a-clear" data-endpoint="<?= e(ts_url('admin/analytics')) ?>" data-csrf="<?= e($csrf) ?>">Clear data</button>
+      <a class="btn" href="<?= e(ts_url('admin/analytics/export', ['days' => (int) ($days ?? 30)])) ?>"><i class="fas fa-download"></i> Export CSV</a>
+      <button class="btn warn" type="button" id="a-clear" data-endpoint="<?= e(ts_url('admin/analytics')) ?>" data-csrf="<?= e($csrf ?? '') ?>">Clear data</button>
     </div>
   </div>
   <?php if (!TSAnalytics::enabled()): ?><p class="alert">Analytics are turned off, so nothing new is being recorded. Turn them on under <a href="<?= e(ts_url('admin/settings')) ?>#analytics">Settings</a>.</p><?php endif; ?>
   <nav class="tabs" aria-label="Time range">
     <?php foreach ([7 => 'Last 7 days', 30 => 'Last 30 days', 90 => 'Last 90 days', 365 => 'Last year'] as $d => $label): ?>
-      <a href="<?= e(ts_url('admin/analytics', ['days' => $d])) ?>"<?= $days === $d ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a>
+      <a href="<?= e(ts_url('admin/analytics', ['days' => $d])) ?>"<?= (int) ($days ?? 30) === $d ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a>
     <?php endforeach; ?>
   </nav>
 

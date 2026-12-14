@@ -1,0 +1,10 @@
+{
+  "logo": "Shown in the header in place of the blog name.",
+  "areas": {
+    "home-below": "Below the post list",
+    "after-post": "Below each post",
+    "footer": "Footer"
+  },
+  "avatar": "Shown beside your name on posts and in the author box.",
+  "darkmode": true
+}

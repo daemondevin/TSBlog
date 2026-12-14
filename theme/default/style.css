@@ -98,3 +98,7 @@ main{padding-top:2.5rem;padding-bottom:3rem;min-height:60vh}
 .tsc-submit{padding:.6rem 1.3rem;border:0;border-radius:6px;background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:700;cursor:pointer}.tsc-submit:disabled{opacity:.6;cursor:wait}
 .tsc-replying{display:flex;gap:.8rem;margin:0 0 .8rem;padding:.4rem .7rem;border-radius:6px;background:var(--card);font-size:.9rem}.tsc-replying[hidden]{display:none}
 .tsc-flash .alert{margin-bottom:1rem}
+
+:root{--ts-panel:var(--card)}
+.foot-widgets{padding-top:1.4rem;padding-bottom:0}.foot-widgets .ts-widgets{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));margin:0}
+.brand.ts-has-logo{display:inline-flex}

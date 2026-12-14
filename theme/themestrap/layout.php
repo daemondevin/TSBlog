@@ -45,13 +45,13 @@ $here = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 
 <a class="skip" href="#main">Skip to content</a>
 <header id="header" class="tsx-header">
   <div class="tsx-container tsx-header-row">
-    <a class="tsx-logo" href="<?= e(ts_url()) ?>"><span class="tsx-mark" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(ts_cfg('title'), 0, 1))) ?></span><span class="tsx-logo-text"><?= e(ts_cfg('title')) ?></span></a>
+    <?php if ($lg = ts_logo('tsx-logo', '')): echo $lg; else: ?><a class="tsx-logo" href="<?= e(ts_url()) ?>"><span class="tsx-mark" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(ts_cfg('title'), 0, 1))) ?></span><span class="tsx-logo-text"><?= e(ts_cfg('title')) ?></span></a><?php endif; ?>
     <nav id="tsx-nav" class="tsx-nav" aria-label="Main">
       <ul>
         <li<?= $here === rtrim(parse_url(ts_url(), PHP_URL_PATH) ?: '', '/') ? ' class="here"' : '' ?>><a href="<?= e(ts_url()) ?>">Home</a></li>
         <li<?= $here === rtrim((string) parse_url(ts_url('tags'), PHP_URL_PATH), '/') ? ' class="here"' : '' ?>><a href="<?= e(ts_url('tags')) ?>">Tags</a></li>
 <?php foreach ($pages as $pg): ?>
-        <li<?= $here === rtrim((string) parse_url(ts_url($pg['slug']), PHP_URL_PATH), '/') ? ' class="here"' : '' ?>><a href="<?= e(ts_url($pg['slug'])) ?>"><?= e($pg['title']) ?></a></li>
+        <li<?= $here === rtrim((string) parse_url(ts_url($pg['slug']), PHP_URL_PATH), '/') ? ' class="here"' : '' ?>><a href="<?= e(ts_nav_href($pg)) ?>"<?= ts_nav_attr($pg) ?>><?= e($pg['title']) ?></a></li>
 <?php endforeach; ?>
 <?php if (!empty($GLOBALS['ts_admin'])): ?>
         <li><a href="<?= e(ts_url('admin')) ?>">Dashboard</a></li>
@@ -81,6 +81,7 @@ $here = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 
   <main id="main" class="tsx-main"><?= $content ?></main>
 <?php if ($head['sidebar']): ?>
   <aside class="sidebar" aria-label="Sidebar">
+<?php if ($sw = ts_widgets('sidebar')): echo $sw; else: ?>
     <form class="tsx-search" action="<?= e(ts_url('search')) ?>" role="search"><?= ts_route_field('search') ?>
       <input type="search" name="q" placeholder="Search..." aria-label="Search" value="<?= e($_GET['q'] ?? '') ?>">
       <button type="submit" aria-label="Search"><?= tsx_icon('search') ?></button>
@@ -118,28 +119,41 @@ $here = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 
     <h5>Tags</h5>
     <p class="tsx-badges"><?php foreach ($allTags as $t): ?><a class="badge" href="<?= e(tsx_tag_url($t['name'])) ?>"><?= e($t['name']) ?></a><?php endforeach; ?></p>
 <?php endif; ?>
+<?php endif; ?>
   </aside>
 <?php endif; ?>
 </div>
 
+<?php if ($fw = ts_widgets('footer')): ?><div class="ts-foot-widgets"><?= $fw ?></div><?php endif; ?>
 <footer id="footer" class="tsx-footer">
   <div class="tsx-container tsx-foot-cols">
+<?php if ($fc = ts_widgets('footer-1')): ?>
+    <div class="tsx-foot-widget"><?= $fc ?></div>
+<?php else: ?>
     <div class="tsx-foot-about">
       <a class="tsx-logo" href="<?= e(ts_url()) ?>"><span class="tsx-mark" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(ts_cfg('title'), 0, 1))) ?></span><span class="tsx-logo-text"><?= e(ts_cfg('title')) ?></span></a>
 <?php if (ts_cfg('tagline') !== '' || ts_cfg('description') !== ''): ?>
       <p><?= e(ts_cfg('description') !== '' ? ts_cfg('description') : ts_cfg('tagline')) ?></p>
 <?php endif; ?>
     </div>
+<?php endif; ?>
+<?php if ($fc = ts_widgets('footer-2')): ?>
+    <div class="tsx-foot-widget"><?= $fc ?></div>
+<?php else: ?>
     <div>
       <h5>Pages</h5>
       <ul>
         <li><a href="<?= e(ts_url()) ?>">Home</a></li>
         <li><a href="<?= e(ts_url('tags')) ?>">Tags</a></li>
 <?php foreach ($pages as $pg): ?>
-        <li><a href="<?= e(ts_url($pg['slug'])) ?>"><?= e($pg['title']) ?></a></li>
+        <li><a href="<?= e(ts_nav_href($pg)) ?>"<?= ts_nav_attr($pg) ?>><?= e($pg['title']) ?></a></li>
 <?php endforeach; ?>
       </ul>
     </div>
+<?php endif; ?>
+<?php if ($fc = ts_widgets('footer-3')): ?>
+    <div class="tsx-foot-widget"><?= $fc ?></div>
+<?php else: ?>
 <?php if ($allTags): ?>
     <div>
       <h5>Popular tags</h5>
@@ -150,10 +164,15 @@ $here = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 
       </ul>
     </div>
 <?php endif; ?>
+<?php endif; ?>
+<?php if ($fc = ts_widgets('footer-4')): ?>
+    <div class="tsx-foot-widget"><?= $fc ?></div>
+<?php else: ?>
     <div>
       <h5>Follow</h5>
       <p><a class="tsx-rss" href="<?= e(ts_url('feed.xml')) ?>"><?= tsx_icon('rss') ?> Subscribe by RSS</a></p>
     </div>
+<?php endif; ?>
   </div>
   <div class="tsx-copy">
     <div class="tsx-container tsx-copy-row">

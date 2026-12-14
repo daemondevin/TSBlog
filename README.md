@@ -21,6 +21,7 @@ That is the whole setup. It works on ordinary shared hosting with no root access
 | Links | Pretty links (`/my-post`) when your server allows them, plain links otherwise. Chosen for you |
 | Safety | Private files stay private even on servers that ignore privacy rules |
 | Backups | One button downloads a zip of everything |
+| Importing | Bring your posts, pages and comments over from WordPress, Blogger, Ghost, Medium, RSS/Atom feeds, or a folder of Markdown files (Jekyll, Hugo and friends). Pictures can be copied across too |
 | Updates | One button checks for a new version, verifies it, installs it, and can go back. Your content is never touched |
 | Reading | A fast, clean theme, an RSS feed, tags, search, dark mode, a reading progress bar and a “keep reading” fade on posts |
 | SEO | Titles, descriptions, social cards, sitemap, structured data |
@@ -34,6 +35,7 @@ Requirements: PHP 8.1 or newer (every major host offers it, usually under “PHP
 | - | - |
 | [Getting started](docs/getting-started.md) | Upload, set up, write your first post |
 | [Writing](docs/writing.md) | The editor, Markdown reference, front matter |
+| [Importing](docs/importing.md) | Moving a blog over from WordPress, Blogger, Ghost, Medium or Markdown files |
 | [Settings](docs/configuration.md) | Every setting, plus the optional `config.php` for advanced control |
 | [Hosting and deployment](docs/deployment.md) | Shared hosting, what to do if something needs fixing, advanced server rules, backups, updating |
 | [Analytics](docs/analytics.md) | Page views, visitors, link clicks and IP addresses in the admin |

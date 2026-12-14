@@ -135,6 +135,41 @@ final class TSComments
         self::mutate(function (&$d) use ($old, $new) { foreach ($d['items'] as &$it) if ($it['slug'] === $old) $it['slug'] = $new; });
     }
 
+    // Adds comments that already exist somewhere else (an import). Each row: slug, ref, parent (a ref of the same post or ''),
+    // name, email, body, date, status. Comments that are already there are not added twice. Returns how many were added.
+    public static function importMany(array $rows): int
+    {
+        return (int) self::mutate(function (&$d) use ($rows) {
+            $seen = [];
+            foreach ($d['items'] as $it) $seen[$it['slug'] . "\0" . $it['name'] . "\0" . md5($it['body'])] = true;
+            $ids = [];
+            $new = [];
+            foreach ($rows as $r) {
+                $name = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($r['name'] ?? ''))));
+                $name = $name === '' ? 'Anonymous' : mb_substr($name, 0, 60);
+                $body = trim(preg_replace("/\n{3,}/", "\n\n", str_replace(["\r\n", "\r"], "\n", (string) ($r['body'] ?? ''))));
+                if ($body === '') continue;
+                $key = $r['slug'] . "\0" . $name . "\0" . md5($body);
+                if (isset($seen[$key])) continue;
+                $seen[$key] = true;
+                $email = trim((string) ($r['email'] ?? ''));
+                if ($email === '' || mb_strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) $email = '';
+                $status = in_array($r['status'] ?? '', self::STATUSES, true) ? $r['status'] : 'pending';
+                $ts = strtotime((string) ($r['date'] ?? ''));
+                $id = $d['next']++;
+                $ids[$r['slug'] . "\0" . ($r['ref'] ?? '')] = $id;
+                $new[] = ['id' => $id, 'slug' => $r['slug'], 'parent' => 0, 'name' => $name, 'email' => $email, 'body' => $body,
+                    'date' => date('Y-m-d H:i', $ts ?: time()), 'status' => $status, '_p' => $r['slug'] . "\0" . ($r['parent'] ?? '')];
+            }
+            foreach ($new as $c) {
+                $c['parent'] = $ids[$c['_p']] ?? 0;
+                unset($c['_p']);
+                $d['items'][] = $c;
+            }
+            return count($new);
+        });
+    }
+
     // Form token: proves the form was loaded from this site recently. Changes once an hour, so pages stay cacheable.
     private static function secret(): string
     {
@@ -281,6 +316,7 @@ function ts_comments_section(array $post): string
     $h .= $thread ? '<ol class="tsc-list">' . implode('', array_map(fn($c) => $item($c, false), $thread)) . '</ol>' : '<p class="tsc-none">No comments yet.' . (TSComments::accepting() ? ' Be the first.' : '') . '</p>';
 
     if (TSComments::accepting()) {
+        $me = class_exists('TSMembers') ? TSMembers::current() : null;
         $h .= '<form id="respond" class="tsc-form" method="post" action="' . e(ts_url('comment')) . '" data-endpoint="' . e(ts_url('comment')) . '">'
             . '<h3 class="tsc-sub">Leave a comment</h3>'
             . '<p class="tsc-replying"' . ($replyTo ? '' : ' hidden') . '><span>Replying to <strong id="tsc-replying-name">' . e($replyTo['name'] ?? '') . '</strong></span> <a href="' . e(ts_url($post['slug'])) . '#respond" id="tsc-cancel">Cancel</a></p>'
@@ -288,8 +324,8 @@ function ts_comments_section(array $post): string
             . '<input type="hidden" name="token" value="' . e(TSComments::token($post['slug'])) . '">'
             . '<input type="hidden" name="parent" value="' . (int) ($replyTo['id'] ?? 0) . '">'
             . '<div class="tsc-trap" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>'
-            . '<div class="tsc-row"><label class="tsc-field">Name <span class="tsc-req">*</span><input type="text" name="name" maxlength="60" required autocomplete="name"></label>'
-            . '<label class="tsc-field">Email <small>(optional, never shown)</small><input type="email" name="email" maxlength="120" autocomplete="email"></label></div>'
+            . '<div class="tsc-row"><label class="tsc-field">Name <span class="tsc-req">*</span><input type="text" name="name" maxlength="60" required autocomplete="name"' . ($me ? ' value="' . e($me['name']) . '"' : '') . '></label>'
+            . '<label class="tsc-field">Email <small>(optional, never shown)</small><input type="email" name="email" maxlength="120" autocomplete="email"' . ($me ? ' value="' . e($me['email']) . '"' : '') . '></label></div>'
             . '<label class="tsc-field">Comment <span class="tsc-req">*</span><textarea name="body" rows="5" maxlength="' . TSComments::MAX_BODY . '" required></textarea></label>'
             . '<p class="tsc-note">' . (TSComments::mode() === 'moderate' ? 'Comments are checked before they appear.' : 'Plain text only. Web addresses become links.') . '</p>'
             . '<button class="tsc-submit" type="submit">Post comment</button></form>';
